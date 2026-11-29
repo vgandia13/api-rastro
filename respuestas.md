@@ -18,3 +18,7 @@ Recibo un **`500`** con `{ "error": "Error interno del servidor" }`. `getDb().co
 ## Pregunta 2 — `find(req.query)` con `?price=380`
 
 Todo lo que llega en una URL es **texto**: `req.query` vale `{ price: "380" }`. MongoDB compara también el tipo, y en la base de datos el precio es el número `380`, no el texto `"380"`, así que no hay ningún anuncio que coincida. (`?category=Cars` sí funciona porque la categoría ya es un texto.)
+
+## Pregunta 3 — ¿Por qué se ignoran `views` y `status`?
+
+Porque los decide la API, no el cliente: un anuncio nuevo siempre empieza `AVAILABLE` y con 0 visitas. Si no los ignorara, cualquiera podría publicar un anuncio con 9999 visitas falsas para salir como «popular», o crearlo directamente como `SOLD` o `RESERVED` y romper el flujo de ofertas.
