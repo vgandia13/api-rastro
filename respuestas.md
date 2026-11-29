@@ -22,3 +22,7 @@ Todo lo que llega en una URL es **texto**: `req.query` vale `{ price: "380" }`. 
 ## Pregunta 3 — ¿Por qué se ignoran `views` y `status`?
 
 Porque los decide la API, no el cliente: un anuncio nuevo siempre empieza `AVAILABLE` y con 0 visitas. Si no los ignorara, cualquiera podría publicar un anuncio con 9999 visitas falsas para salir como «popular», o crearlo directamente como `SOLD` o `RESERVED` y romper el flujo de ofertas.
+
+## Pregunta 4 — ¿El `PATCH` debe cambiar la copia `listing.price` de la oferta?
+
+No. La copia de la oferta guarda el precio **que tenía el anuncio cuando Sara ofertó** (380 €): es un dato histórico que explica su oferta de 340 €. Si se cambiara, parecería que Sara ofertó sobre 350 €. Las copias que sí habría que actualizar son las que deben estar siempre al día (por ejemplo, el nombre del vendedor si lo cambia).

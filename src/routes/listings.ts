@@ -117,4 +117,49 @@ router.post("/", async (req, res) => {
   res.status(201).json({ _id: result.insertedId, ...listing });
 });
 
+// ---------- PATCH /api/listings/:id (cambiar el precio) ----------
+router.patch("/:id", async (req, res) => {
+  if (!ObjectId.isValid(req.params.id)) {
+    res.status(400).json({ error: "El id no tiene un formato válido" });
+    return;
+  }
+
+  const price = req.body?.price;
+  if (typeof price !== "number" || !Number.isFinite(price) || price < 0) {
+    res.status(400).json({ error: "price tiene que ser un número mayor o igual que 0" });
+    return;
+  }
+
+  // Solo se cambia el precio: cualquier otro campo del body se ignora
+  const listing = await listingsCollection().findOneAndUpdate(
+    { _id: new ObjectId(req.params.id) },
+    { $set: { price } },
+    { returnDocument: "after" },
+  );
+
+  if (!listing) {
+    res.status(404).json({ error: "No existe ningún anuncio con ese id" });
+    return;
+  }
+
+  res.json(listing);
+});
+
+// ---------- DELETE /api/listings/:id ----------
+router.delete("/:id", async (req, res) => {
+  if (!ObjectId.isValid(req.params.id)) {
+    res.status(400).json({ error: "El id no tiene un formato válido" });
+    return;
+  }
+
+  const result = await listingsCollection().deleteOne({ _id: new ObjectId(req.params.id) });
+
+  if (result.deletedCount === 0) {
+    res.status(404).json({ error: "No existe ningún anuncio con ese id" });
+    return;
+  }
+
+  res.status(204).end();
+});
+
 export default router;
