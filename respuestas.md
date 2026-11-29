@@ -26,3 +26,12 @@ Porque los decide la API, no el cliente: un anuncio nuevo siempre empieza `AVAIL
 ## Pregunta 4 — ¿El `PATCH` debe cambiar la copia `listing.price` de la oferta?
 
 No. La copia de la oferta guarda el precio **que tenía el anuncio cuando Sara ofertó** (380 €): es un dato histórico que explica su oferta de 340 €. Si se cambiara, parecería que Sara ofertó sobre 350 €. Las copias que sí habría que actualizar son las que deben estar siempre al día (por ejemplo, el nombre del vendedor si lo cambia).
+
+## Pregunta 5 — ¿Por qué ofertar por un anuncio vendido es `409` y no `400`?
+
+Porque la petición está **bien hecha** (ids válidos, importe correcto, el anuncio y el comprador existen): el problema es el **estado actual** del anuncio, que ya está vendido. `400` es para peticiones mal formadas; `409` es para peticiones correctas que chocan con el estado de los datos. La misma petición habría funcionado si el anuncio siguiera `AVAILABLE`.
+
+## Pregunta 6 — ¿Qué comprueba MongoDB y qué compruebo yo?
+
+- **MongoDB** solo comprueba lo que le dicen los índices: por ejemplo, el índice único de `users.email` impide dos usuarios con el mismo email, y el `_id` no se puede repetir.
+- **Mi código** comprueba todo lo demás, porque MongoDB no tiene claves ajenas ni tipos obligatorios: que `sellerId` / `listingId` / `buyerId` existen de verdad (si no, `400`), que `price` y `amount` son números (MongoDB guardaría `"75"` sin quejarse), que los textos obligatorios llegan, y que el anuncio está `AVAILABLE` antes de aceptar una oferta (`409`).

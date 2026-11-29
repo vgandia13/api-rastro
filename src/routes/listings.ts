@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { ObjectId } from "mongodb";
 import type { Filter } from "mongodb";
-import { listingsCollection, usersCollection } from "../db";
+import { listingsCollection, offersCollection, usersCollection } from "../db";
 import type { Listing } from "../types";
 
 const router = Router();
@@ -59,6 +59,24 @@ router.get("/:id", async (req, res) => {
   }
 
   res.json(listing);
+});
+
+// ---------- GET /api/listings/:id/offers (ofertas de un anuncio) ----------
+router.get("/:id/offers", async (req, res) => {
+  if (!ObjectId.isValid(req.params.id)) {
+    res.status(400).json({ error: "El id no tiene un formato válido" });
+    return;
+  }
+
+  const listingId = new ObjectId(req.params.id);
+  const exists = await listingsCollection().countDocuments({ _id: listingId }, { limit: 1 });
+  if (!exists) {
+    res.status(404).json({ error: "No existe ningún anuncio con ese id" });
+    return;
+  }
+
+  const offers = await offersCollection().find({ "listing.id": listingId }).sort({ createdAt: -1 }).toArray();
+  res.json(offers);
 });
 
 function isNonEmptyString(value: unknown): value is string {
