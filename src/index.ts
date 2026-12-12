@@ -5,7 +5,8 @@ import listingsRouter from "./routes/listings";
 import offersRouter from "./routes/offers";
 
 const app = express();
-const PORT = 3000;
+// En Render el puerto lo pone la variable PORT. En tu ordenador, 3000
+const PORT = process.env.PORT ?? 3000;
 
 // 1. Registrar cada petición en la terminal
 app.use((req, _res, next) => {
@@ -13,10 +14,23 @@ app.use((req, _res, next) => {
   next();
 });
 
-// 2. Leer bodies JSON
+// 2. CORS: deja que la web de React llame a la API
+const CORS_ORIGIN = process.env.CORS_ORIGIN ?? "http://localhost:5173";
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", CORS_ORIGIN); // quién
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE"); // qué métodos
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type"); // qué cabeceras
+  if (req.method === "OPTIONS") {
+    res.sendStatus(204); // el navegador pregunta antes: le decimos que sí
+    return;
+  }
+  next();
+});
+
+// 3. Leer bodies JSON
 app.use(express.json());
 
-// 3. Rutas
+// 4. Rutas
 app.get("/api/health", async (_req, res) => {
   await getDb().command({ ping: 1 }); // pregunta a MongoDB "¿estás ahí?"
   res.json({ status: "ok", db: getDb().databaseName });
@@ -25,12 +39,12 @@ app.get("/api/health", async (_req, res) => {
 app.use("/api/listings", listingsRouter);
 app.use("/api/offers", offersRouter);
 
-// 4. Ninguna ruta ha respondido: 404
+// 5. Ninguna ruta ha respondido: 404
 app.use((req, res) => {
   res.status(404).json({ error: `No existe la ruta ${req.method} ${req.url}` });
 });
 
-// 5. Ha ocurrido un error: respuesta JSON sin detalles internos
+// 6. Ha ocurrido un error: respuesta JSON sin detalles internos
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof SyntaxError) {
     res.status(400).json({ error: "El body no es un JSON válido" });
